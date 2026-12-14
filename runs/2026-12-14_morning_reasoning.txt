@@ -1,0 +1,397 @@
+===== attempt 1 =====
+Let me analyze this portfolio situation carefully.
+
+Key facts:
+- As of 2026-12-14 morning, last completed session 2026-12-11
+- Portfolio equity: $98,577.90, current cash 13.03%, baseline cash 10%
+- Drawdown from peak: -3.07%, drawdown_actions: ["alert"] — so only "alert", not "reduce_only" or "cap_exposure_60". So normal rules apply but I should be mindful of drawdown.
+- 15 assets with forecasts, baseline weights, current weights.
+
+Let me list the assets with current vs baseline weights:
+
+| Symbol | Type | Group | Current | Baseline | Max | 5d width | 5d median |
+|--------|------|-------|---------|----------|-----|----------|-----------|
+| SPY | etf | us_broad | 0.0638 | 0.0581 | 0.25 | 0.0876 | 0.00688 |
+| QQQ | etf | tech_growth | 0.0237 | 0.0468 | 0.25 | 0.10883 | 0.00268 |
+| IWM | etf | us_broad | 0.0620 | 0.0646 | 0.25 | 0.07874 | 0.00456 |
+| EFA | etf | intl_developed | 0.0700 | 0.0708 | 0.25 | 0.07192 | 0.00556 |
+| EEM | etf | emerging | 0.0100 | 0.0441 | 0.25 | 0.11532 | 0.00691 |
+| XLE | etf | energy | 0.0801 | 0.0461 | 0.25 | 0.11037 | -0.00369 |
+| XLV | etf | health | 0.0850 | 0.0788 | 0.25 | 0.06455 | 0.00123 |
+| XLF | etf | financials | 0.0871 | 0.0829 | 0.25 | 0.06138 | 0.00108 |
+| TLT | etf | bonds | 0.2002 | 0.1360 | 0.25 | 0.03742 | 0.0004 |
+| GLD | etf | gold | 0.0247 | 0.0516 | 0.25 | 0.09865 | -0.00004 |
+| NVDA | stock | tech_growth | 0.0000 | 0.0175 | 0.10 | 0.29059 | 0.00813 |
+| JPM | stock | financials | 0.0348 | 0.0593 | 0.10 | 0.0858 | 0.00073 |
+| XOM | stock | energy | 0.0749 | 0.0444 | 0.10 | 0.11451 | -0.00265 |
+| LLY | stock | health | 0.0359 | 0.0506 | 0.10 | 0.10061 | -0.00256 |
+| AMZN | stock | tech_growth | 0.0175 | 0.0483 | 0.10 | 0.10546 | -0.00149 |
+
+Cash current 0.1303, baseline 0.10.
+
+Sum of current weights: let me check. 0.0638+0.0237+0.062+0.07+0.01+0.0801+0.085+0.0871+0.2002+0.0247+0+0.0348+0.0749+0.0359+0.0175 = let's add:
+0.0638+0.0237 = 0.0875
++0.062 = 0.1495
++0.07 = 0.2195
++0.01 = 0.2295
++0.0801 = 0.3096
++0.085 = 0.3946
++0.0871 = 0.4817
++0.2002 = 0.6819
++0.0247 = 0.7066
++0 = 0.7066
++0.0348 = 0.7414
++0.0749 = 0.8163
++0.0359 = 0.8522
++0.0175 = 0.8697
++ cash 0.1303 = 1.0000. Good.
+
+Sum of baseline weights: 0.0581+0.0468+0.0646+0.0708+0.0441+0.0461+0.0788+0.0829+0.136+0.0516+0.0175+0.0593+0.0444+0.0506+0.0483 = 
+0.0581+0.0468=0.1049
++0.0646=0.1695
++0.0708=0.2403
++0.0441=0.2844
++0.0461=0.3305
++0.0788=0.4093
++0.0829=0.4922
++0.136=0.6282
++0.0516=0.6798
++0.0175=0.6973
++0.0593=0.7566
++0.0444=0.801
++0.0506=0.8516
++0.0483=0.8999
++ baseline cash 0.10 = 0.9999 ≈ 1. Good.
+
+Now the rules:
+- Long-only, sum to 1, cash >= 10%.
+- ETF <= 25%, stock <= 10%, group <= 30%.
+- Asymmetric freedom: may reduce any position to zero, raise cash freely. May increase a position by at most 15 pp above its baseline weight. So max target for an asset = baseline + 0.15 (but also capped by type max and group max). E.g., SPY baseline 0.0581, so max increase to 0.2081 (but ETF cap 0.25, group cap). Actually the rule says "increase a position by at most 15 percentage points above its baseline weight" — so target <= baseline + 0.15. For SPY that's 0.2081. For TLT baseline 0.136, max 0.286 but ETF cap 0.25, so 0.25. For NVDA baseline 0.0175, max 0.1675 but stock cap 0.10, so 0.10.
+- Deviations from baseline > 0.5 pp need rationale.
+- Drawdown -3.07% with "alert" only — not reduce_only, not cap_exposure_60. So I can still increase positions (up to baseline+15pp), but should be cautious given drawdown alert.
+
+Group constraints (group <= 30%):
+- us_broad: SPY + IWM. Current 0.0638+0.062 = 0.1258. Baseline 0.0581+0.0646=0.1227.
+- tech_growth: QQQ + NVDA + AMZN. Current 0.0237+0+0.0175 = 0.0412. Baseline 0.0468+0.0175+0.0483 = 0.1126.
+- intl_developed: EFA 0.07.
+- emerging: EEM 0.01.
+- energy: XLE + XOM. Current 0.0801+0.0749 = 0.155. Baseline 0.0461+0.0444 = 0.0905.
+- health: XLV + LLY. Current 0.085+0.0359 = 0.1209. Baseline 0.0788+0.0506 = 0.1294.
+- financials: XLF + JPM. Current 0.0871+0.0348 = 0.1219. Baseline 0.0829+0.0593 = 0.1422.
+- bonds: TLT 0.2002.
+- gold: GLD 0.0247.
+
+All groups well under 30%.
+
+Now, what's my judgement? Let me think about the market regime.
+
+Recent data: Most assets have negative 20d returns (SPY -6.8%, QQQ -6.9%, IWM -5.5%, EFA -5.4%, EEM -6.3%, XLE -8.6%, XLF -6.7%, GLD -4.0%, NVDA -23.1%, JPM -11.6%, XOM -9.6%, LLY -3.6%, AMZN -5.6%). Only TLT is positive over 20d (+3.0%) and 5d (+1.6%). So there's been a broad risk-off / drawdown over the past month, with bonds (TLT) as the main positive. This is consistent with drawdown -3.07% from peak.
+
+Forecast widths: TLT has by far the narrowest 80% interval (5d width 0.0374), meaning lowest forecast uncertainty. XLF (0.0614), XLV (0.0646), EFA (0.0719), IWM (0.0787), SPY (0.0876) are relatively narrow. NVDA is extremely wide (0.2906), EEM (0.1153), XOM (0.1145), XLE (0.1104), AMZN (0.1055), LLY (0.1006), GLD (0.0987) are wide.
+
+The baseline rule already allocates inversely to width, so TLT gets a big baseline (0.136), and current TLT is even higher at 0.2002 (someone already increased it). 
+
+Medians: no directional skill, so I shouldn't chase positive medians. But I can use the width as risk info and recent momentum/regime as context.
+
+Key observations for my decision:
+1. The portfolio is in a drawdown (-3.07%) with "alert". Recent 20d returns are broadly negative except TLT. The regime looks like risk-off / correction. TLT (long treasuries) has been the hedge and has the tightest forecast interval — it's the most "certain" asset. Current TLT is 0.2002 vs baseline 0.136 — already overweight. I could keep or modestly adjust.
+
+2. Energy (XLE + XOM) is heavily overweight current (0.155) vs baseline (0.0905), and both have negative medians and wide intervals, plus recent sharp declines (XLE -8.6% 20d, XOM -9.6% 20d, XLE -4.8% 1d, XOM -5.3% 1d). Energy looks weak. Reducing energy makes sense — I'm allowed to reduce freely. This frees up cash.
+
+3. QQQ is underweight current (0.0237) vs baseline (0.0468) — but QQQ has high vol (0.418 annualized) and wide interval (0.1088), recent -6.9% 20d. NVDA is at 0 with huge vol (1.26 annualized) and very wide interval (0.29) — baseline wants 0.0175 but the width is enormous; the rule gives it small weight anyway. I'd keep NVDA at 0 or tiny — actually baseline is 0.0175, current 0. Increasing NVDA from 0 to baseline 0.0175 would be an increase of 0.0175 above current but the rule for increases is relative to baseline: target <= baseline + 0.15. NVDA target 0.0175 = baseline, that's fine (not an increase above baseline). But do I want NVDA? Its 5d median is +0.00813 (highest among all), but median has no skill. Width is huge (0.29) — highest risk. Given drawdown alert and risk-off, I'd keep NVDA at 0 (reduction from baseline is allowed freely). Actually current is already 0, so keeping 0 = deviation from baseline of -0.0175, which is < 0.5pp? No, 0.0175 = 1.75pp > 0.5pp, needs rationale. I have rationale: extreme forecast uncertainty (width 0.29) and -23% 20d decline; in a drawdown alert, avoid adding the highest-vol asset. That's a solid rationale.
+
+4. EEM current 0.01 vs baseline 0.0441 — underweight. EEM has wide interval (0.1153) and high vol (0.4313), recent -6.3% 20d. Keep low, maybe 0.01-0.02. Deviation from baseline -0.0341 (3.4pp) needs rationale: wide interval, high vol, risk-off. Fine.
+
+5. GLD current 0.0247 vs baseline 0.0516 — underweight. Gold has wide interval (0.0987), recent -4.0% 20d but +0.78% 1d. In risk-off, gold can hedge, but its forecast interval is wide and median ~0. Baseline wants 0.0516. I could move toward baseline or keep low. Given drawdown and risk-off, some gold is reasonable, but the width is wide. I'll consider a modest weight.
+
+Let me think about what target portfolio makes sense.
+
+Given the regime (broad 20d declines, only TLT positive, drawdown alert), the sensible posture is defensive: overweight TLT (the only asset with positive recent returns and tightest interval), keep equity exposure moderate, reduce the weakest/highest-uncertainty names (energy, NVDA, EEM), and hold cash above 10%.
+
+But I must respect: cash >= 10%, and I can raise cash freely. Current cash 13.03%. I could raise cash to ~15-20% given drawdown alert. But note: increasing cash is always allowed. However, if I raise cash a lot, I need to reduce positions, which is allowed.
+
+Let me design targets. I want to keep changes modest and well-justified, avoid churn (<2pp changes from current aren't traded anyway). So I should only make changes >= 2pp from current to matter, or keep at current.
+
+Let me compute current vs baseline deviations:
+- SPY: current 0.0638 vs baseline 0.0581 → +0.57pp (small)
+- QQQ: 0.0237 vs 0.0468 → -2.31pp
+- IWM: 0.0620 vs 0.0646 → -0.26pp
+- EFA: 0.0700 vs 0.0708 → -0.08pp
+- EEM: 0.0100 vs 0.0441 → -3.41pp
+- XLE: 0.0801 vs 0.0461 → +3.40pp
+- XLV: 0.0850 vs 0.0788 → +0.62pp
+- XLF: 0.0871 vs 0.0829 → +0.42pp
+- TLT: 0.2002 vs 0.1360 → +6.42pp
+- GLD: 0.0247 vs 0.0516 → -2.69pp
+- NVDA: 0.0000 vs 0.0175 → -1.75pp
+- JPM: 0.0348 vs 0.0593 → -2.45pp
+- XOM: 0.0749 vs 0.0444 → +3.05pp
+- LLY: 0.0359 vs 0.0506 → -1.47pp
+- AMZN: 0.0175 vs 0.0483 → -3.08pp
+- Cash: 0.1303 vs 0.10 → +3.03pp
+
+The current portfolio already deviates from baseline: overweight TLT, XLE, XOM, SPY; underweight QQQ, EEM, GLD, JPM, AMZN, NVDA; cash high.
+
+My job: propose targets. Let me think about the biggest issues:
+- Energy overweight (XLE 8% + XOM 7.5% = 15.5%) with negative medians, wide intervals, sharp recent declines. This is the biggest risk concentration vs baseline. Reduce.
+- TLT overweight 20% — but TLT is the best risk-adjusted (tightest interval, positive recent). In a drawdown, keeping TLT high is defensible. Max ETF 25%. I might keep TLT around 20% or trim slightly to fund other things. Actually TLT current 20% is near max useful; baseline 13.6%. I could keep ~18-20%.
+- Cash 13% — could raise to ~15% for defense.
+
+Let me consider the "increase by at most 15pp above baseline" constraint for any increases:
+- If I want to increase TLT above current 0.2002, max is baseline 0.136 + 0.15 = 0.286, capped by ETF 0.25 → 0.25. So I could go up to 0.25. But do I want to? TLT is already 20%; going to 25% is a big bond bet. Given risk-off and tight interval, maybe keep ~20% (no change) or trim to ~18%. I'll keep TLT near current, maybe 0.20 (no trade since <2pp). Actually 0.2002 → 0.20 is -0.02pp, no trade. Keep 0.2002? But I need to sum to 1 with my targets. Let me just set TLT target = 0.20 (essentially current, no churn). Hmm, but if I reduce energy and raise cash, I don't need to touch TLT.
+
+Let me decide a coherent target:
+
+Defensive posture in drawdown alert:
+- Cash: raise to ~0.16 (from 0.1303). Increase of 3pp — allowed freely (cash can be raised as much as wanted). Rationale: drawdown alert, broad 20d declines, preserve capital.
+- TLT: keep ~0.20 (the hedge, tightest interval, positive momentum). Target 0.20.
+- Reduce energy: XLE from 0.0801 → 0.05 (cut ~3pp), XOM from 0.0749 → 0.05 (cut ~2.5pp). Both have negative medians, wide intervals, worst recent declines. Energy group then 0.10 (well under 30%). Deviations from baseline: XLE 0.05 vs 0.0461 = +0.39pp (fine, <0.5pp); XOM 0.05 vs 0.0444 = +0.56pp (>0.5pp, needs rationale — but rationale is same energy caution; actually XOM target 0.05 is above baseline 0.0444 by 0.56pp, needs rationale. Alternatively set XOM to 0.0444 = baseline exactly, deviation 0. But current 0.0749 → 0.0444 is a -3.05pp change, tradeable. Let me set XOM target = 0.045 (≈ baseline), deviation +0.06pp, no rationale needed. And XLE target = 0.046 (≈ baseline 0.0461), deviation ~0. That reduces energy to baseline ~9%, freeing ~6.5pp. Good — and deviations from baseline are ~0, so no rationale needed for those, but the change from current is large (which is fine, reductions are free).
+
+Wait — the rationale requirement is "Every deviation from the baseline larger than 0.5 percentage points needs a rationale." So if I set XLE=0.046 and XOM=0.045, deviations from baseline are ~0, no rationale needed. The reduction from current is allowed freely. Good.
+
+- QQQ: current 0.0237, baseline 0.0468. QQQ high vol, wide interval, but it's a core tech ETF. In risk-off, maybe keep low. Target 0.03? Deviation from baseline -1.68pp needs rationale. Or set to baseline 0.0468? That would be an increase from current 0.0237 by 2.31pp (tradeable) and target = baseline (no deviation, no rationale). But increasing QQQ in a drawdown with high vol... The increase rule: target <= baseline + 0.15 = 0.1968, so 0.0468 is fine. But do I want to add QQQ? Its 5d median +0.00268 (no skill), width 0.1088 (wide), 20d -6.9%. I'd rather not add. Keep QQQ low, e.g., 0.025 (≈ current, no churn). Deviation from baseline -2.18pp needs rationale: high forecast uncertainty (width 0.109) and high realized vol (0.418) in a drawdown; prefer lower-beta assets. OK.
+
+Actually, let me reconsider. The baseline already encodes inverse-width. My deviations should be driven by things the rule ignores: cross-asset relationships, regime, events, concentration. The rule already gives QQQ 0.0468 because width 0.1088 is wide-ish. Current is 0.0237 (already reduced). I think keeping QQQ around 0.025-0.03 is fine.
+
+- NVDA: keep 0. Deviation from baseline -1.75pp, rationale: extreme width (0.29) and -23% 20d; avoid in drawdown. Confidence moderate.
+- EEM: keep 0.01 or raise slightly? Baseline 0.0441. EEM width 0.1153 (widest among ETFs), vol 0.4313. Keep low at 0.01. Deviation -3.41pp, rationale: widest interval + high vol + risk-off. 
+- GLD: current 0.0247, baseline 0.0516. Gold as hedge in risk-off is reasonable, but width 0.0987 is wide and recent -4% 20d. I could raise GLD toward baseline to add a non-correlated hedge. Target 0.04? Deviation from baseline -1.16pp (rationale: wide interval). Increase from current 0.0247 to 0.04 = +1.53pp (<2pp, not traded). Hmm, changes <2pp from current aren't traded. So if I set GLD 0.04, the actual trade from 0.0247 is 1.53pp — under the 2pp threshold, so it wouldn't execute. To make it trade, need >=2pp change from current. So either keep GLD at 0.0247 (no trade) or set to >=0.0447. Let me set GLD = 0.05 (≈ baseline 0.0516), change from current +2.53pp (trades), deviation from baseline -0.16pp (no rationale needed). That adds gold hedge. Increase rule: target 0.05 <= baseline 0.0516 + 0.15, fine. Actually target 0.05 is below baseline, so it's not even an "increase above baseline" — it's fine. Good. GLD 0.05 gives a hedge. But gold recent is negative... In risk-off, gold sometimes hedges, sometimes not. Given TLT already provides the hedge and has tighter interval, maybe I don't need much gold. But baseline wants 0.0516 and it's a diversifier. I'll set GLD = 0.05.
+
+Hmm, but wait: if I raise cash to 0.16 and add GLD 0.05, I need to fund from reductions. Let me tally.
+
+Let me propose targets and check sum:
+
+- SPY: 0.06 (current 0.0638, change -0.38pp, no trade; baseline 0.0581, deviation +0.19pp no rationale). Keep ~0.06. Actually to avoid churn, set SPY = 0.0638? But I want round numbers. Let me set SPY = 0.06. Change from current -0.38pp <2pp → not traded, effectively stays 0.0638. That's fine; the target is what matters for guardrails, but trading threshold means small changes don't execute. I'll set targets that are either ~current or clearly different.
+
+Let me be more deliberate. I'll set targets and ensure sum = 1 with cash.
+
+Proposed targets:
+- SPY: 0.060 (baseline 0.0581; dev +0.19pp OK)
+- QQQ: 0.030 (baseline 0.0468; dev -1.68pp → rationale)
+- IWM: 0.062 (baseline 0.0646; dev -0.26pp OK) — keep current
+- EFA: 0.070 (baseline 0.0708; dev -0.08pp OK) — keep current
+- EEM: 0.010 (baseline 0.0441; dev -3.41pp → rationale)
+- XLE: 0.046 (baseline 0.0461; dev ~0 OK)
+- XLV: 0.080 (baseline 0.0788; dev +0.12pp OK) — slight trim from 0.085
+- XLF: 0.083 (baseline 0.0829; dev ~0 OK) — keep ~current 0.0871 → 0.083 is -0.41pp no trade; set 0.085? Let me set XLF = 0.085 (dev +0.21pp OK), keep current 0.0871 (change -0.21 no trade). Fine.
+- TLT: 0.200 (baseline 0.136; dev +6.4pp → rationale: tightest interval, positive recent, hedge in drawdown)
+- GLD: 0.050 (baseline 0.0516; dev -0.16pp OK)
+- NVDA: 0.000 (baseline 0.0175; dev -1.75pp → rationale)
+- JPM: 0.045 (baseline 0.0593; dev -1.43pp → rationale) — current 0.0348, change +1.02pp <2 no trade. Hmm. To trade, need >=2pp from current. Set JPM = 0.055? dev from baseline -0.43pp OK (no rationale), change from current +2.02pp (trades). But do I want to add JPM? JPM width 0.0858 (moderate), vol 0.234, 20d -11.6%. Financials XLF has tightest interval among equities (0.0614) and low vol (0.186). JPM is a financial stock; group financials = XLF + JPM <= 30%. If XLF 0.085 + JPM 0.055 = 0.14, fine. Adding JPM toward baseline is reasonable (baseline 0.0593). Let me set JPM = 0.055 (dev -0.43pp, no rationale needed; increase from current 0.0348 by 2.02pp trades; increase rule: 0.055 <= baseline 0.0593+0.15 OK, and it's below baseline so fine). Actually since 0.055 < baseline 0.0593, it's not an increase above baseline at all. Good.
+- XOM: 0.045 (baseline 0.0444; dev +0.06pp OK) — cut from 0.0749
+- LLY: 0.045 (baseline 0.0506; dev -0.56pp → rationale needed, just over 0.5pp). Or set LLY = 0.050 (dev -0.06pp OK), change from current 0.0359 +1.41pp <2 no trade. Set LLY = 0.051 (≈ baseline, dev ~0), change from current +1.51pp <2 no trade. Hmm. To trade LLY up, need >= 0.0559. Set LLY = 0.056? dev from baseline +0.54pp → rationale. This is getting fiddly. Let me just keep LLY at current 0.0359 → target 0.036 (dev from baseline -1.46pp → rationale: wide interval 0.1006, negative median, risk-off). Change from current ~0, no trade. Fine — keep LLY low.
+- AMZN: current 0.0175, baseline 0.0483. AMZN width 0.1055, vol 0.397, 20d -5.6%. Keep low: target 0.020 (dev -2.83pp → rationale). Change from current +0.25 no trade. Keep ~0.0175. Set AMZN = 0.018 (dev -3.03pp rationale). Eh, let me set AMZN = 0.020 with rationale.
+
+Now sum these targets:
+SPY 0.060
+QQQ 0.030
+IWM 0.062
+EFA 0.070
+EEM 0.010
+XLE 0.046
+XLV 0.080
+XLF 0.085
+TLT 0.200
+GLD 0.050
+NVDA 0.000
+JPM 0.055
+XOM 0.045
+LLY 0.036
+AMZN 0.020
+
+Sum: 0.060+0.030=0.090
++0.062=0.152
++0.070=0.222
++0.010=0.232
++0.046=0.278
++0.080=0.358
++0.085=0.443
++0.200=0.643
++0.050=0.693
++0=0.693
++0.055=0.748
++0.045=0.793
++0.036=0.829
++0.020=0.849
+Cash = 1 - 0.849 = 0.151.
+
+Cash 0.151 >= 0.10 OK. 
+
+Check group caps:
+- us_broad: SPY 0.060 + IWM 0.062 = 0.122 <= 0.30 OK
+- tech_growth: QQQ 0.030 + NVDA 0 + AMZN 0.020 = 0.050 <= 0.30 OK
+- intl_developed: EFA 0.070 OK
+- emerging: EEM 0.010 OK
+- energy: XLE 0.046 + XOM 0.045 = 0.091 <= 0.30 OK
+- health: XLV 0.080 + LLY 0.036 = 0.116 <= 0.30 OK
+- financials: XLF 0.085 + JPM 0.055 = 0.140 <= 0.30 OK
+- bonds: TLT 0.200 <= 0.25 OK
+- gold: GLD 0.050 OK
+
+Type caps: ETFs all <= 0.25 (TLT 0.20 OK); stocks <= 0.10 (JPM 0.055, XOM 0.045, LLY 0.036, NVDA 0, AMZN 0.020 OK).
+
+Increase rule (target <= baseline + 0.15):
+- SPY 0.060 <= 0.0581+0.15=0.2081 OK
+- QQQ 0.030 <= 0.0468+0.15 OK (and it's below baseline)
+- IWM 0.062 <= 0.0646+0.15 OK
+- EFA 0.070 OK
+- EEM 0.010 OK
+- XLE 0.046 OK
+- XLV 0.080 <= 0.0788+0.15 OK
+- XLF 0.085 <= 0.0829+0.15 OK
+- TLT 0.200 <= 0.136+0.15=0.286, and <= 0.25 ETF cap OK
+- GLD 0.050 <= 0.0516+0.15 OK
+- NVDA 0 OK
+- JPM 0.055 <= 0.0593+0.15 OK
+- XOM 0.045 <= 0.0444+0.15 OK
+- LLY 0.036 OK
+- AMZN 0.020 OK
+All fine. Note: increases above baseline are only TLT (+6.4pp) and XLV (+0.12), XLF (+0.21), SPY (+0.19), XOM (+0.06) — all well under +15pp. Good.
+
+Drawdown: -3.07% with "alert" only — no reduce_only, no cap_60. So increases allowed. But I should be cautious; my proposal actually reduces equity overall and raises cash, which is consistent with alert.
+
+Deviations from baseline > 0.5pp needing rationale:
+- QQQ: 0.030 vs 0.0468 = -1.68pp → rationale
+- EEM: 0.010 vs 0.0441 = -3.41pp → rationale
+- TLT: 0.200 vs 0.136 = +6.40pp → rationale
+- NVDA: 0 vs 0.0175 = -1.75pp → rationale
+- JPM: 0.055 vs 0.0593 = -0.43pp → OK (<0.5)
+- LLY: 0.036 vs 0.0506 = -1.46pp → rationale
+- AMZN: 0.020 vs 0.0483 = -2.83pp → rationale
+- GLD: 0.050 vs 0.0516 = -0.16pp OK
+- XLE: 0.046 vs 0.0461 OK
+- XOM: 0.045 vs 0.0444 OK
+- SPY: +0.19 OK, IWM -0.26 OK, EFA -0.08 OK, XLV +0.12 OK, XLF +0.21 OK
+
+So rationale needed for: QQQ, EEM, TLT, NVDA, LLY, AMZN. I'll provide rationales in each position.
+
+Now, changes from current >= 2pp (tradeable):
+- SPY: 0.0638 → 0.060 = -0.38 (no trade)
+- QQQ: 0.0237 → 0.030 = +0.63 (no trade)
+- IWM: 0.062 → 0.062 = 0
+- EFA: 0.070 → 0.070 = 0
+- EEM: 0.010 → 0.010 = 0
+- XLE: 0.0801 → 0.046 = -3.41 (TRADE)
+- XLV: 0.085 → 0.080 = -0.5 (no)
+- XLF: 0.0871 → 0.085 = -0.21 (no)
+- TLT: 0.2002 → 0.200 = 0 (no)
+- GLD: 0.0247 → 0.050 = +2.53 (TRADE)
+- NVDA: 0 → 0 = 0
+- JPM: 0.0348 → 0.055 = +2.02 (TRADE)
+- XOM: 0.0749 → 0.045 = -2.99 (TRADE)
+- LLY: 0.0359 → 0.036 = 0 (no)
+- AMZN: 0.0175 → 0.020 = +0.25 (no)
+- Cash: 0.1303 → 0.151 = +2.07 (TRADE)
+
+Trades: XLE -3.41, GLD +2.53, JPM +2.02, XOM -2.99, cash +2.07. Sum of sells: XLE 3.41 + XOM 2.99 = 6.40. Buys: GLD 2.53 + JPM 2.02 = 4.55. Cash +2.07. 4.55+2.07 = 6.62 ≈ 6.40 (rounding). Good, roughly balanced. Let me recompute exactly to make sum exactly 1.
+
+Let me recompute the sum precisely with the targets:
+0.060 + 0.030 + 0.062 + 0.070 + 0.010 + 0.046 + 0.080 + 0.085 + 0.200 + 0.050 + 0.000 + 0.055 + 0.045 + 0.036 + 0.020
+
+Add step by step:
+0.060
++0.030 = 0.090
++0.062 = 0.152
++0.070 = 0.222
++0.010 = 0.232
++0.046 = 0.278
++0.080 = 0.358
++0.085 = 0.443
++0.200 = 0.643
++0.050 = 0.693
++0.000 = 0.693
++0.055 = 0.748
++0.045 = 0.793
++0.036 = 0.829
++0.020 = 0.849
+Cash = 0.151. Sum = 1.000. 
+
+Now let me reconsider whether this is the best judgement. Let me reconsider a few:
+
+1. TLT at 0.20: It's the standout — tightest 80% interval (5d width 0.0374, about 1/3 of SPY's), positive 5d (+1.58%) and 20d (+3.0%) returns, lowest vol (0.111). In a drawdown with broad equity declines, TLT is the clear defensive anchor. Keeping 20% (near the 25% cap) is justified. Could I go higher, to 0.25? That would be +5pp from current, max allowed (baseline 0.136+0.15=0.286, ETF cap 0.25). But 25% in one ETF is concentration; and TLT's median is ~0 (no skill), so it's purely a risk/hedge play. 20% is already a big bet. I'll keep 0.20. Actually, given the drawdown alert and that TLT is the only positive asset, maybe trim slightly to 0.19 and put more in cash? But TLT has the tightest interval — the rule says width is reliable risk info, so TLT is the "safest" risky asset. Keeping 0.20 is fine. I'll keep 0.20.
+
+2. Energy reduction: XLE and XOM both have negative 5d medians (the only assets with clearly negative medians along with LLY), wide intervals (0.110, 0.115), and the worst recent declines (XLE -8.6% 20d, -4.8% 1d; XOM -9.6% 20d, -5.3% 1d). Current energy weight 15.5% vs baseline 9%. Cutting to ~9% (baseline) is well-justified. Good.
+
+3. GLD increase to 0.05: Gold as a diversifier/hedge. But gold's recent is negative (-4% 20d) and interval wide (0.0987). Hmm. Is adding gold right? In risk-off, gold can be a hedge but it's been declining. The baseline wants 0.0516. Current is 0.0247. Moving to 0.05 restores baseline. It's a diversifier uncorrelated to equities. I think it's reasonable, but given gold's own decline and wide interval, maybe I shouldn't add. Alternatively, keep GLD at 0.0247 and put more in cash. Let me reconsider: the point of GLD is portfolio diversification (gold vs stocks/bonds). In a drawdown, having some gold is classic. But the data shows gold falling too (-4% 20d), so it's not hedging recently. TLT is the hedge that's working. I could keep GLD low and raise cash more. 
+
+Let me reconsider: maybe instead of GLD 0.05, keep GLD ~0.025 and cash higher (~0.175). That's more defensive. But then I'm not trading GLD (change <2pp). Let me think about what's better: gold at baseline 0.05 vs cash. Given gold's wide interval (0.0987) and negative recent, and that cash is the safest, I lean toward keeping GLD modest and cash higher. But the baseline rule gives GLD 0.0516 because its width (0.0987) is narrower than NVDA/EEM/XOM/XLE/AMZN/LLY/QQQ. So the rule thinks GLD is less uncertain than those. Restoring GLD to ~0.05 is consistent with the rule. I'll keep GLD at 0.05 — it's a diversifier and the rule supports it. Actually, let me keep it a bit lower, 0.04, to be cautious? Change from current 0.0247 to 0.04 = +1.53pp <2, no trade. To make it trade I'd need >=0.0447. 0.05 works and is ≈ baseline. I'll go 0.05.
+
+Hmm, but actually, do I want to deploy cash into GLD when I'm also raising cash? Net: cash goes 0.1303 → 0.151 (+2.07), GLD +2.53, JPM +2.02, funded by XLE -3.41, XOM -2.99. So I'm reducing energy, adding a bit of gold and JPM, and raising cash. That's a coherent defensive rotation: out of the weakest sector (energy), into financials (JPM, tight-ish interval) and gold diversifier, plus more cash. Reasonable.
+
+4. JPM to 0.055: JPM 20d -11.6% is bad, but XLF (financials ETF) has the tightest equity interval (0.0614) and lowest vol (0.186), and JPM's own width 0.0858 is moderate. Baseline wants JPM 0.0593. Moving from 0.0348 to 0.055 restores toward baseline. Financials group 0.14, fine. It's a reasonable mean-reversion within the rule. But JPM's 20d -11.6% is concerning. Alternatively keep JPM low. But the rule's baseline already accounts for width; JPM width 0.0858 is not extreme. I'll restore toward baseline (0.055). OK.
+
+Actually, let me reconsider the whole thing more holistically. The regime: broad 20d declines across equities, only TLT up. Drawdown -3%. This looks like a risk-off rotation into bonds. The baseline already overweights TLT (0.136) and the current portfolio has TLT at 0.20. The main "errors" in the current portfolio vs baseline are: overweight energy (XLE+XOM 15.5% vs 9%), overweight TLT (20% vs 13.6%), underweight QQQ/EEM/GLD/JPM/AMZN/NVDA, high cash (13% vs 10%).
+
+My proposal: cut energy to baseline, keep TLT high (justified by regime), restore GLD and JPM toward baseline, keep the high-vol/high-uncertainty names (QQQ, EEM, NVDA, AMZN, LLY) low, raise cash to 15%. This is a sensible defensive tilt.
+
+Let me double check the "increase by at most 15pp above baseline" — my only increase above baseline is TLT (+6.4pp), well within 15pp. Good. And drawdown_actions is only "alert", so no reduce_only constraint. Good.
+
+One more check: cash >= 10% — 0.151 OK. Sum = 1. Long-only all >= 0. Good.
+
+Confidence: I'm making a defensive rotation based on regime (broad declines, TLT strength, energy weakness). The median has no skill, so I'm not predicting direction; I'm managing risk. My confidence that this deviation beats baseline on a risk-adjusted basis over 5 days: moderate. I'd say 0.55 — slightly above 0.5 because the risk-management rationale (cut the weakest, widest-interval sector; hold the tightest-interval hedge; raise cash in drawdown) is grounded in the data. But I shouldn't be overconfident. Let me set per-position confidence: for positions where I deviate from baseline with a clear rationale, ~0.55-0.6; for positions at/near baseline, 0.5.
+
+Actually, the schema has confidence per position. Let me assign:
+- SPY 0.06: near baseline, 0.5
+- QQQ 0.03: below baseline, rationale high vol/wide interval in drawdown, 0.55
+- IWM 0.062: ~baseline, 0.5
+- EFA 0.07: ~baseline, 0.5
+- EEM 0.01: well below baseline, 0.55
+- XLE 0.046: ~baseline (cut from current), 0.55 (the cut is justified)
+- XLV 0.08: ~baseline, 0.5
+- XLF 0.085: ~baseline, 0.5
+- TLT 0.20: above baseline, 0.6 (strongest rationale: tightest interval + only positive momentum + drawdown hedge)
+- GLD 0.05: ~baseline, 0.5
+- NVDA 0: below baseline, 0.6 (extreme width, avoid)
+- JPM 0.055: near baseline, 0.5
+- XOM 0.045: ~baseline (cut from current), 0.55
+- LLY 0.036: below baseline, 0.55
+- AMZN 0.02: below baseline, 0.55
+
+These are reasonable. Overall confidence maybe 0.55.
+
+Wait, I should double-check the group constraint for tech_growth: QQQ 0.030 + NVDA 0 + AMZN 0.020 = 0.050. Fine.
+
+Also check: "each group <= 30%". All fine as computed.
+
+Let me also reconsider whether raising cash to 0.151 is right vs keeping 0.13. Drawdown alert + broad declines → raising cash to ~15% is prudent. It's allowed freely. Good.
+
+Let me also reconsider XLE target 0.046 vs baseline 0.0461 — essentially baseline. But current is 0.0801, so cutting to 0.046 is a -3.41pp trade. The rationale for the cut (from current) is energy weakness; the deviation from baseline is ~0 so technically no rationale required, but I'll still explain. Good.
+
+Actually, hold on — should I cut XLE all the way to baseline, or keep some? XLE has a negative median (-0.00369 5d) and wide interval, and -8.6% 20d. Cutting to baseline (0.046) is fine. XOM to 0.045 (baseline 0.0444). Energy group 0.091. Good.
+
+Let me reconsider LLY: current 0.0359, baseline 0.0506. I set 0.036 (keep current). Deviation -1.46pp → rationale: wide interval (0.1006), negative median (-0.00256), health sector already has XLV at 0.08 with tighter interval (0.0646); prefer the ETF over the stock. Good rationale.
+
+AMZN 0.020 vs baseline 0.0483: rationale — wide interval (0.1055), high vol (0.397), tech_growth group already has QQQ; in drawdown prefer lower-vol. Keep low.
+
+QQQ 0.030 vs baseline 0.0468: rationale — highest equity vol (0.418), wide interval (0.1088), -6.9% 20d; in drawdown alert keep tech growth ETF below baseline.
+
+EEM 0.010 vs baseline 0.0441: rationale — widest ETF interval (0.1153), vol 0.4313, -6.3% 20d; keep minimal.
+
+NVDA 0 vs baseline 0.0175: rationale — extreme interval (0.2906), vol 1.26, -23% 20d; avoid entirely in drawdown.
+
+TLT 0.20 vs baseline 0.136: rationale — tightest 80% interval (0.0374), lowest vol (0.111), only asset with positive 5d/20d returns; primary drawdown hedge; keep near 20% (under 25% cap).
+
+Good. Now let me also sanity-check the "more than 3 assets corrected or more than 20 points total → rejected". The guardrails correct small violations; my proposal has no violations, so no corrections. Good.
+
+Let me finalize numbers and make sure sum is exactly 1.0 with cash 0.151.
+
+Positions sum 0.849, cash 0.151 → 1.000. 
+
+Let me write the analysis and JSON.
+
+Actually, let me reconsider TLT target: current 0.2002, I set 0.200. That's a -0.02pp change, no trade, effectively stays. Fine. But should I trim TLT to fund cash? No — TLT is the hedge; keep it. Cash is funded by energy cuts. Good.
+
+Let me reconsider whether to increase cash more aggressively, e.g., to 0.18, by cutting more equities. But that would require cutting more positions (e.g., SPY, XLV, XLF) which are near baseline and not clearly weak. I think 0.151 cash is a reasonable balance. Keep.
+
+One more: the problem says "Positions are rebalanced at most twice per trading day" and "changes smaller than 2 points from the current weight are not traded anyway." So my tradeable changes are XLE, XOM, GLD, JPM, cash. That's 5 changes, but the "corrections" limit is about guardrail corrections, not my trades. Fine.
+
+Let me also verify JPM increase rule precisely: "You may increase a position by at most 15 percentage points above its baseline weight." JPM baseline 0.0593; target 0.055 is below baseline, so it's not an increase above baseline — allowed. Good. GLD 0.050 below baseline 0.0516 — allowed. TLT 0.200 vs baseline 0.136 = +0.064, within +0.15. Good.
+
+Everything checks out. Let me write the final JSON.
+
+For confidence values, keep them calibrated around 0.5-0.6. I'll use:
+SPY 0.5, QQQ 0.55, IWM 0.5, EFA 0.5, EEM 0.55, XLE 0.55, XLV 0.5, XLF 0.5, TLT 0.6, GLD 0.5, NVDA 0.6, JPM 0.5, XOM 0.55, LLY 0.55, AMZN 0.55.
+
+Now write analysis concisely but covering: regime (broad 20d equity declines, only TLT positive, drawdown -3.07% alert), main risks (energy concentration with negative medians/wide intervals, high-vol tech), changes (cut XLE/XOM to baseline, keep TLT ~20% as hedge, restore GLD/JPM toward baseline, keep NVDA/EEM/QQQ/AMZN/LLY low, raise cash to ~15%).
+
+Let me produce the JSON.
